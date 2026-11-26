@@ -102,7 +102,12 @@ local function fixture()
         CreateFrame = function(kind, _, parent)
             assert.equals("Frame", kind)
             assert.equals(panel, parent)
-            return { Hide = function() end }
+            return {
+                Hide = function() end,
+                IsProtected = function(self)
+                    return self.protected
+                end,
+            }
         end,
         hooksecurefunc = function(button, method, hook)
             local original = button[method]
@@ -229,5 +234,48 @@ describe("MiniAddonNest collector", function()
         assert.equals(0, state.buttons.Atlas.moves)
         state.protectedPanel = false
         assert.equals(1, #collect())
+    end)
+
+    it("restores the anchor of an already collected shortcut during combat", function()
+        local state, collect = fixture()
+        local button = newButton(state.minimap)
+        state.buttons.Atlas = button
+        local slot = collect()[1].slot
+
+        state.combat = true
+        for offset = 1, 3 do
+            button:ClearAllPoints()
+            button:SetPoint("CENTER", state.minimap, "CENTER", offset, 9)
+            assert.same({ "CENTER", slot, "CENTER", 0, 0 }, button.point)
+        end
+        assert.equals(1, button.moves)
+        assert.equals(0, state.refreshes)
+    end)
+
+    it("leaves combat anchor changes alone when a shortcut is unsafe to move", function()
+        local state, collect = fixture()
+        local options = {}
+        local button = newButton(state.minimap, options)
+        state.buttons.Atlas = button
+        local slot = collect()[1].slot
+        state.combat = true
+
+        for _, protection in ipairs({
+            { options, "protected" },
+            { options, "forbidden" },
+            { slot, "protected" },
+            { state, "protectedPanel" },
+        }) do
+            local owner, key = unpack(protection)
+            owner[key] = true
+            button:SetPoint("CENTER", state.minimap, "CENTER", 15, 9)
+            assert.equals(state.minimap, button.point[2])
+            owner[key] = nil
+        end
+        button:SetParent(state.minimap)
+        button:SetPoint("CENTER", state.minimap, "CENTER", 15, 9)
+        assert.equals(state.minimap, button.point[2])
+        assert.equals(state.minimap, button:GetParent())
+        assert.equals(0, state.refreshes)
     end)
 end)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Keep collected minimap buttons in their slots when their addons reposition them during combat.
+
 ## 1.1.0
 
 - Open, close and page through collected minimap buttons during combat.

@@ -2,7 +2,7 @@
 ## Title: MiniAddonNest Forever
 ## Notes: A lightweight, minimalist minimap button collector for World of Warcraft: Forever.
 ## Author: daniam-dev
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariables: MiniAddonNestDB
 
 Core.lua

@@ -3,6 +3,17 @@ local slots = {}
 local watchedButtons = {}
 local watchedLibrary
 
+local function centerButton(button, slot)
+    local point, anchor, target, x, y
+    if button:GetNumPoints() == 1 then
+        point, anchor, target, x, y = button:GetPoint(1)
+    end
+    if point ~= "CENTER" or anchor ~= slot or target ~= "CENTER" or x ~= 0 or y ~= 0 then
+        button:ClearAllPoints()
+        button:SetPoint("CENTER", slot, "CENTER", 0, 0)
+    end
+end
+
 local function collectButton(panel, button, entries, seen, queueRefresh)
     local kind = type(button)
     if (kind ~= "table" and kind ~= "userdata") or seen[button] or type(button.IsForbidden) ~= "function" then
@@ -19,8 +30,23 @@ local function collectButton(panel, button, entries, seen, queueRefresh)
     end
     if not watchedButtons[button] then
         hooksecurefunc(button, "SetPoint", function(_, _, anchor)
-            if slots[button] and anchor ~= slots[button] then
+            local ownedSlot = slots[button]
+            if not ownedSlot or anchor == ownedSlot then
+                return
+            end
+            if not InCombatLockdown() then
                 queueRefresh()
+                return
+            end
+            -- Repair only the anchor of a button that is still in our unprotected slot.
+            if
+                not button:IsForbidden()
+                and not button:IsProtected()
+                and not ownedSlot:IsProtected()
+                and not panel:IsProtected()
+                and button:GetParent() == ownedSlot
+            then
+                centerButton(button, ownedSlot)
             end
         end)
         hooksecurefunc(button, "Show", queueRefresh)
@@ -42,14 +68,7 @@ local function collectButton(panel, button, entries, seen, queueRefresh)
         button:RegisterForDrag()
     end
 
-    local point, anchor, target, x, y
-    if button:GetNumPoints() == 1 then
-        point, anchor, target, x, y = button:GetPoint(1)
-    end
-    if point ~= "CENTER" or anchor ~= slot or target ~= "CENTER" or x ~= 0 or y ~= 0 then
-        button:ClearAllPoints()
-        button:SetPoint("CENTER", slot, "CENTER", 0, 0)
-    end
+    centerButton(button, slot)
     seen[button] = true
     entries[#entries + 1] = { button = button, slot = slot }
 end
