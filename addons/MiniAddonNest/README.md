@@ -8,7 +8,9 @@ Click the round four-diamond medallion near the minimap to open or close the fly
 
 Right-click the medallion to unlock it, then drag it with the left mouse button. Right-click again to lock it in place. Its position and lock state are saved across reloads.
 
-The flyout is unavailable during combat. Hidden buttons keep their owners' visibility settings. Protected controls, map pins and custom shortcuts with unrecognized names stay where their addons put them. See the [client test steps](../../docs/compatibility.md#test-multiple-buttons).
+During combat, you can open the flyout and browse the buttons already collected. The flyout stays open if combat starts while you are browsing. Collection and medallion movement resume out of combat.
+
+Hidden buttons keep their owners' visibility settings. Protected controls, map pins and custom shortcuts with unrecognized names stay where their addons put them. See the [client test steps](../../docs/compatibility.md#test-multiple-buttons).
 
 | Project | Value |
 | --- | --- |

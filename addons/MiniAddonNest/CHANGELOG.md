@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Open, close and page through collected minimap buttons during combat.
+
 ## 1.0.0
 
 - Group supported third-party minimap buttons in a single panel. Collected buttons keep their original clicks and tooltips.

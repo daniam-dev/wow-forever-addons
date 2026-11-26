@@ -208,6 +208,7 @@ function addon.CreatePanel()
     pageLabel:SetPoint("BOTTOM", 0, PADDING + 5)
 
     local page, queued = 1, false
+    local entries, pageSize
     local visibleSlots = {}
     local refresh
     local function queueRefresh()
@@ -221,38 +222,19 @@ function addon.CreatePanel()
         end)
     end
 
-    refresh = function()
-        local entries = addon.CollectButtons(panel, queueRefresh)
-        if not entries then
+    local function showPage(requestedPage)
+        if not entries or panel:IsProtected() then
             return
         end
-        local cellWidth, cellHeight = 38, 38
-        for _, entry in ipairs(entries) do
-            local width, height = entry.button:GetSize()
-            local scale = entry.button:GetScale()
-            cellWidth = math.max(cellWidth, width * scale + 6)
-            cellHeight = math.max(cellHeight, height * scale + 6)
-        end
-
-        local layout = placePanel(panel, toggle, pointer, #entries, cellWidth, cellHeight)
         local total, first, last
-        page, total, first, last = addon.GetPageBounds(#entries, page, layout.pageSize)
+        page, total, first, last = addon.GetPageBounds(#entries, requestedPage, pageSize)
 
-        local gridLeft = (layout.width - layout.columns * cellWidth) / 2
         local onPage = {}
         for index = first, last do
             local slot = entries[index].slot
-            local offset = index - first
-            slot:SetSize(cellWidth, cellHeight)
-            slot:ClearAllPoints()
-            slot:SetPoint(
-                "TOPLEFT",
-                panel,
-                "TOPLEFT",
-                gridLeft + offset % layout.columns * cellWidth,
-                -PADDING - math.floor(offset / layout.columns) * cellHeight
-            )
-            slot:Show()
+            if not slot:IsProtected() then
+                slot:Show()
+            end
             onPage[slot] = true
         end
         for slot in pairs(visibleSlots) do
@@ -274,13 +256,44 @@ function addon.CreatePanel()
         empty:SetShown(#entries == 0)
     end
 
+    refresh = function()
+        local collected = addon.CollectButtons(panel, queueRefresh)
+        if not collected then
+            return
+        end
+        local cellWidth, cellHeight = 38, 38
+        for _, entry in ipairs(collected) do
+            local width, height = entry.button:GetSize()
+            local scale = entry.button:GetScale()
+            cellWidth = math.max(cellWidth, width * scale + 6)
+            cellHeight = math.max(cellHeight, height * scale + 6)
+        end
+
+        local layout = placePanel(panel, toggle, pointer, #collected, cellWidth, cellHeight)
+        local gridLeft = (layout.width - layout.columns * cellWidth) / 2
+        -- Position every page out of combat so paging only changes visibility.
+        for index, entry in ipairs(collected) do
+            local slot = entry.slot
+            local offset = (index - 1) % layout.pageSize
+            slot:SetSize(cellWidth, cellHeight)
+            slot:ClearAllPoints()
+            slot:SetPoint(
+                "TOPLEFT",
+                panel,
+                "TOPLEFT",
+                gridLeft + offset % layout.columns * cellWidth,
+                -PADDING - math.floor(offset / layout.columns) * cellHeight
+            )
+        end
+        entries, pageSize = collected, layout.pageSize
+        showPage(page)
+    end
+
     previous:SetScript("OnClick", function()
-        page = page - 1
-        refresh()
+        showPage(page - 1)
     end)
     nextPage:SetScript("OnClick", function()
-        page = page + 1
-        refresh()
+        showPage(page + 1)
     end)
 
     local function showToggleTooltip(self)
@@ -347,6 +360,7 @@ function addon.CreatePanel()
         if update then
             update(self)
             stopDragging(self)
+            queueRefresh()
         end
     end)
     toggle:SetScript("OnHide", stopDragging)
@@ -362,10 +376,13 @@ function addon.CreatePanel()
         end
     end)
     toggle:SetScript("OnClick", function(self, button)
-        if InCombatLockdown() or self:IsProtected() then
+        if self:IsProtected() then
             return
         end
         if button == "RightButton" then
+            if InCombatLockdown() then
+                return
+            end
             stopDragging(self)
             settings.unlocked = not settings.unlocked
             registerToggleDrag(self, settings.unlocked)
@@ -380,7 +397,9 @@ function addon.CreatePanel()
             return
         end
 
-        refresh()
+        if not InCombatLockdown() then
+            refresh()
+        end
         panel:Show()
     end)
 
