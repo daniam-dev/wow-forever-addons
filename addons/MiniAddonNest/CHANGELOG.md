@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0
+
+- Group supported third-party minimap buttons in a single panel. Collected buttons keep their original clicks and tooltips.
+- Right-click the medallion to unlock or lock it. Its position and lock state are saved across reloads.
+- Keep the medallion clickable where it overlaps the minimap.
+- Browse additional pages when the buttons do not fit in one view. The panel closes when combat starts.
+
+## 0.2.0-alpha.5 (unreleased)
+
+- Keep the medallion clickable when it overlaps the minimap.
+
 ## 0.2.0-alpha.4 (unreleased)
 
 - Right-click the medallion to lock or unlock it. Drag it with the left mouse button when unlocked.
