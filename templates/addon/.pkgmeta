@@ -1,0 +1,6 @@
+package-as: __ADDON__
+manual-changelog: CHANGELOG.md
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - package-files.txt

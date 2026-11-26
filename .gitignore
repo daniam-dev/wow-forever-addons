@@ -1,0 +1,35 @@
+# Private Codex and Project Cortex data
+.codex/
+/.codex/
+
+# Project Cortex private data
+/.codex/memory/journal/
+/.codex/cortex/local/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+*.local.ps1
+*.local.json
+
+# IDE
+.idea/
+.vscode/
+
+# Build and distribution
+/dist/
+/build/
+/artifacts/
+/coverage/
+.release/
+*.zip
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system
+.DS_Store
+Thumbs.db

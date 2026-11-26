@@ -1,0 +1,7 @@
+std = "lua51"
+max_line_length = 120
+
+files["addons/MiniAddonNest/*.lua"].read_globals = {
+    "C_AddOns", "C_Timer", "CreateFrame", "GameTooltip", "GetCursorPosition", "InCombatLockdown", "LibStub", "Minimap", "UIParent",
+    "hooksecurefunc",
+}

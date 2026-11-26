@@ -1,0 +1,63 @@
+# World of Warcraft: Forever compatibility
+
+## Evidence from client captures
+
+A local Forever client check on November 26, 2026 returned `1.60.1.71139` (build date `Nov 24 2026`) and interface `16001` from `/dump GetBuildInfo()`. `/dump _VERSION` returned `Lua 5.1`.
+
+| Topic | Finding |
+| --- | --- |
+| Interface | The `1.60.1.69893` beta capture and an independent `1.60.1.69913` report both record `16001` as the fourth result of `GetBuildInfo()`. A Forever addon author reports the same value from the live 1.60.1 client. This is the value in the initial TOC. [Beta capture](https://github.com/Thunderz96/forever-addon-kit), [second capture](https://github.com/realworldbuilder/wowwrapped/blob/main/docs/addon-api.md), [live report](https://github.com/tobarisu1/wow_forever_addons#interface-version) |
+| Lua | The live addon repository reports a Lua 5.1 baseline. Use Lua 5.1 syntax and the matching tool settings. WoW controls the available globals, standard-library functions and extensions. Confirm any function the addon needs on the target build. [Live addon report](https://github.com/tobarisu1/wow_forever_addons#readme), [Lua 5.1 manual](https://www.lua.org/manual/5.1/) |
+| API | The Blizzard UI export for `1.60.1.71139` includes modern namespaces such as `C_Traits`, `C_Item` and `C_Spell`. The beta evidence also records missing Retail specialization APIs, secret values, restricted combat actions and event differences. Classic Era and Retail code both need a Forever-specific review. A numeric `GetBuildInfo()` threshold such as `>= 100000` will misclassify Forever. [Beta findings](https://github.com/Thunderz96/forever-addon-kit), [November 25 client export](https://github.com/reckhou/WoWBlzCode) |
+| TOC | A matching directory and plain `<Addon>.toc` with `## Interface: 16001` is used in the Atraeau example. `_Camelot.toc` is available for flavor-specific projects. Use a single plain TOC for this Forever-only scaffold. [Example TOC](https://github.com/Atraeau/WoW-Addons/blob/main/src/HelloForever/HelloForever.toc), [captured suffix behavior](https://github.com/realworldbuilder/wowwrapped/blob/main/docs/addon-api.md) |
+| Development references | Atraeau's `WowApiExport` reads the client's own API documentation. Use an export or the Forever UI source for signatures and verify runtime behavior in the client. The WoW Forever developer guide has reproduction examples. [API exporter](https://github.com/Atraeau/WoW-Addons/tree/main/src/WowApiExport), [Forever developer guide](https://wowforeverguides.com/es/addons/developers) |
+
+The [Warcraft Wiki API index](https://warcraft.wiki.gg/wiki/API) returned HTTP 403 during research. Its [TOC format reference](https://warcraft.wiki.gg/wiki/.toc) discusses client flavors and load directives. Check the Forever sources when using a cross-version reference.
+
+## Verify in the client
+
+1. Open the live Forever client with the addon disabled. Record `/dump GetBuildInfo()` and `/dump _VERSION`. Compare the fourth build-info value to `## Interface`.
+2. When testing is authorized, deploy the addon, restart the client, and confirm the AddOns list shows it as current. Turn on Lua errors with `/console scriptErrors 1` and check startup and `/reload`.
+3. Before implementing collection, probe the exact APIs and events on that build, including `type(CreateFrame)`, `type(InCombatLockdown)` and the availability of `Minimap`. Check event registration and frame behavior at runtime, including protected frames and taint during combat. Test with and without a third-party addon that uses LibDBIcon.
+4. Record the build, steps and observed behavior. Keep beta-only issues alongside their build ranges. Update the documentation when a newer build changes a result.
+
+## Test the Phase 1 prototype
+
+On November 26, 2026, a local test of MiniAddonNest 0.2.0-alpha.1 on Forever 1.60.1.71139 confirmed that the Dungeon Quest Atlas icon appeared and the clicks tried worked. The tester also confirmed that the tooltip appeared and that the prototype behaved correctly during combat.
+
+The Dungeon Quest Atlas 3.14 source registers `DungeonQuestAtlas` with LibDBIcon during `PLAYER_LOGIN`. MiniAddonNest waits for `PLAYER_ENTERING_WORLD`. It moves the original visible `Button` into its own frame and retains the click and tooltip scripts. The Forever UI export documents the frame methods used for parenting, anchoring and combat protection. [Client UI export](https://github.com/reckhou/WoWBlzCode), [LibDBIcon](https://www.curseforge.com/wow/addons/libdbicon-1-0)
+
+1. Enable MiniAddonNest Forever and Dungeon Quest Atlas. Leave the Dungeon Quest Atlas minimap icon enabled. On the first install, restart the game if MiniAddonNest is missing from the AddOns list.
+2. Out of combat, look for **N** by the lower-left edge of the minimap. The original Dungeon Quest Atlas button should be inside the closed flyout. Click **N** twice to check that the flyout opens and closes without leaving a duplicate icon.
+3. Open the flyout and hover over Dungeon Quest Atlas. Check its original tooltip. Left-click to open its window, right-click to open its settings, and Shift-right-click to open its run tracker.
+4. Start combat with the flyout open. Confirm that it closes and stays closed when you click **N**. Leave combat, then open it and check the button again. Watch for Lua errors and blocked actions.
+5. Hide the Dungeon Quest Atlas icon in its settings and reopen the flyout. It should report that the icon is unavailable. Re-enable the icon and reopen the flyout to check that the slot is restored. Disable MiniAddonNest and reload to restore the original minimap position and drag behavior.
+
+## Test multiple buttons
+
+On November 26, 2026, the local tester confirmed that MiniAddonNest 0.2.0-alpha.2 worked after reloading the Forever client. The collector also checks for new buttons when WoW loads another addon, when LibDBIcon announces a registration and when the flyout opens.
+
+The collector uses `GetButtonList` and `GetMinimapButton` for LibDBIcon shortcuts and listens for the library's registration callback. For a custom shortcut it checks the global name `<AddonName>MinimapButton` against the loaded addon list, then checks the frame type, protection, visibility and parent. WorldDetailForever uses this name and parent convention. HandyNotes minimap pins use a different naming scheme and should stay on the map. [Forever addon API](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/AddOnsDocumentation.lua), [LibDBIcon](https://www.curseforge.com/wow/addons/libdbicon-1-0)
+
+1. Enable a combination of Dungeon Quest Atlas, Attune, What's Training?, Leatrix Maps and WorldDetailForever. Enable each addon's minimap shortcut in its own settings, then reload out of combat.
+2. Open **N**. Check that each visible shortcut appears once in the panel and retains its native tooltip and clicks. Check that Blizzard controls and HandyNotes pins stay on the minimap.
+3. With the panel open, hide and show a shortcut from its own addon settings. Check that the other icons close the gap and that the restored icon returns to its slot. Repeat a combat transition with the panel open.
+4. With more than 15 supported shortcuts, use both arrows to move between pages. Check that changing pages does not hide any shortcut in its owner's settings.
+
+## Test the medallion and adaptive grid
+
+MiniAddonNest 0.2.0-alpha.3 uses the round four-diamond medallion. The Forever 1.60.1.71139 UI export documents the region bounds and scale methods, texture methods and resize events used by the flyout. Blizzard's NineSlice code shows the texture-coordinate order used for the rounded corners. [Forever export](https://github.com/reckhou/WoWBlzCode/tree/1b05ef13b99e97474cab1954e97a94ea20376d6d), [NineSlice.lua](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_SharedXML/NineSlice.lua)
+
+1. Start or reload Forever and open the medallion out of combat. Check that all four diamonds, four panel corners and the pointer are visible. Click a collected button and hover over another to check the original action and tooltip.
+2. With 20 supported buttons, confirm a five-column by four-row grid when there is room. Reduce the available width enough for only four columns while preserving room for five rows. Confirm that all 20 are still visible.
+3. Reduce the available height further or add more than 20 buttons. Step through both page arrows and check that the panel dimensions and arrow positions stay fixed. Confirm that changing the window size or UI scale updates the open panel.
+4. Start combat with the panel open. Check that it closes and stays closed during combat, then reopen it and watch for Lua errors or blocked actions.
+
+## Test the movable medallion
+
+MiniAddonNest 0.2.0-alpha.4 saves the medallion position and lock state in `MiniAddonNestDB`. The Forever 1.60.1.71139 export documents the mouse button and drag registration APIs, region anchors and `GetCursorPosition` used by the medallion. [Frame API](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua), [Input API](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/InputDocumentation.lua)
+
+1. Restart Forever after installing the version that adds SavedVariables. On a fresh install, the locked medallion should start at the minimap.
+2. Right-click the medallion, check that its tooltip offers the drag action, and drag with the left mouse button. Check that releasing the button leaves the flyout closed. Open it with a separate left-click and verify that it opens beside the new position.
+3. Lock the medallion with another right-click. Try dragging, then run `/reload` and check that the medallion keeps its position and lock state.
+4. Unlock it again, drag it against a screen edge, and change the window size or UI scale. Check that it stays visible. Enter combat during a drag to verify that movement stops and the client reports no blocked addon actions.

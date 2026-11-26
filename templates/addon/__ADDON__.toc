@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: __ADDON__
+## Notes: Describe the addon's purpose here.
+## Author: daniam-dev
+## Version: 0.1.0
+
+Core.lua

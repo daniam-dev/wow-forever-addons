@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'addons/**'
+      - 'templates/**'
+      - 'tools/**'
+      - '.github/workflows/ci.yml'
+      - '.gitignore'
+      - '.gitattributes'
+      - '.luacheckrc'
+      - 'stylua.toml'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - 'addons/**'
+      - 'templates/**'
+      - 'tools/**'
+      - '.github/workflows/ci.yml'
+      - '.gitignore'
+      - '.gitattributes'
+      - '.luacheckrc'
+      - 'stylua.toml'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Set up Lua analysis tools
+        run: |
+          $directory = Join-Path $env:RUNNER_TEMP 'wow-addon-tools'
+          $null = New-Item -ItemType Directory -Path $directory
+          $lint = Join-Path $directory 'luacheck.exe'
+          $format = Join-Path $directory 'stylua.zip'
+          Invoke-WebRequest 'https://github.com/lunarmodules/luacheck/releases/download/v1.2.0/luacheck.exe' -OutFile $lint
+          Invoke-WebRequest 'https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-windows-x86_64.zip' -OutFile $format
+          if ((Get-FileHash -LiteralPath $lint).Hash -ne '0F1C69C4D09F1EBB4D8DF14C215E4553E2E639BD4CB7BF3C639B0DAA6198317B' -or
+              (Get-FileHash -LiteralPath $format).Hash -ne 'FD13B4014E3B779C244BBC03F2C282E357F15BC526DE6A6FA5ECBC447538313C') {
+              throw 'Lua tool checksum mismatch.'
+          }
+          Expand-Archive -LiteralPath $format -DestinationPath $directory
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $directory
+      - name: Validate addons and tools
+        run: ./tools/validate.ps1 -All -RequireLuaTools
+      - name: Build addon ZIPs
+        run: ./tools/package.ps1 -All
+      - name: Validate the scaffold template
+        run: |
+          ./tools/new-addon.ps1 CISmokeAddon
+          ./tools/validate.ps1 CISmokeAddon -RequireLuaTools

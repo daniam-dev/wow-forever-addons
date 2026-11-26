@@ -1,0 +1,8 @@
+package-as: MiniAddonNest
+manual-changelog: CHANGELOG.md
+ignore:
+  - AGENTS.md
+  - README.md
+  - CHANGELOG.md
+  - package-files.txt
+  - Media/.gitkeep

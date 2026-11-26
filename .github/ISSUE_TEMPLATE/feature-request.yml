@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a focused change to an addon or the development tools.
+body:
+  - type: input
+    id: scope
+    attributes:
+      label: Addon or tool
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+      description: Describe when it happens and how you handle it today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should change?
+    validations:
+      required: true

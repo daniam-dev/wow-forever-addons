@@ -1,0 +1,28 @@
+name: Bug report
+description: 'Report a reproducible issue on World of Warcraft: Forever.'
+body:
+  - type: input
+    id: addon
+    attributes:
+      label: Addon and version
+      placeholder: MiniAddonNest Forever 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Forever client build
+      description: Run `/dump GetBuildInfo()` in game and record the result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected result, and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Lua error and other enabled addons
+      description: Remove personal information from any logs or screenshots before attaching them.

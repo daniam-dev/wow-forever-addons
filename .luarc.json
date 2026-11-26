@@ -1,0 +1,6 @@
+{
+  "runtime.version": "Lua 5.1",
+  "runtime.pathStrict": true,
+  "diagnostics.globals": ["C_AddOns", "C_Timer", "CreateFrame", "GameTooltip", "GetCursorPosition", "InCombatLockdown", "LibStub", "Minimap", "UIParent", "hooksecurefunc"],
+  "workspace.ignoreDir": [".codex", "build", "dist", "templates"]
+}
