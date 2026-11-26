@@ -83,5 +83,5 @@ function Get-AddonManifest([IO.DirectoryInfo]$Directory) {
     if ($loadOrder.Count -eq 0) { throw "$tocName needs at least one Lua entry point." }
 
     $files.Add('LICENSE', (Get-PlainItem (Join-Path $RepoRoot 'LICENSE')).FullName)
-    return [pscustomobject]@{ Name = $name; Version = $metadata.Version; Files = $files }
+    return [pscustomobject]@{ Name = $name; Version = $metadata.Version; Interface = $metadata.Interface; Files = $files }
 }

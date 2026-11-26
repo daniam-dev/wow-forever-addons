@@ -35,6 +35,8 @@ The Dungeon Quest Atlas 3.14 source registers `DungeonQuestAtlas` with LibDBIcon
 
 ## Test multiple buttons
 
+On November 26, 2026, the local tester reported that the panel displayed correctly with 11 addons in the alpha.5 test and considered the build stable.
+
 On November 26, 2026, the local tester confirmed that MiniAddonNest 0.2.0-alpha.2 worked after reloading the Forever client. The collector also checks for new buttons when WoW loads another addon, when LibDBIcon announces a registration and when the flyout opens.
 
 The collector uses `GetButtonList` and `GetMinimapButton` for LibDBIcon shortcuts and listens for the library's registration callback. For a custom shortcut it checks the global name `<AddonName>MinimapButton` against the loaded addon list, then checks the frame type, protection, visibility and parent. WorldDetailForever uses this name and parent convention. HandyNotes minimap pins use a different naming scheme and should stay on the map. [Forever addon API](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/AddOnsDocumentation.lua), [LibDBIcon](https://www.curseforge.com/wow/addons/libdbicon-1-0)
@@ -55,9 +57,40 @@ MiniAddonNest 0.2.0-alpha.3 uses the round four-diamond medallion. The Forever 1
 
 ## Test the movable medallion
 
+On November 26, 2026, the local tester confirmed that MiniAddonNest 0.2.0-alpha.4 could be moved and locked in WoW Forever and that the medallion kept its position after `/reload`.
+
 MiniAddonNest 0.2.0-alpha.4 saves the medallion position and lock state in `MiniAddonNestDB`. The Forever 1.60.1.71139 export documents the mouse button and drag registration APIs, region anchors and `GetCursorPosition` used by the medallion. [Frame API](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua), [Input API](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/InputDocumentation.lua)
 
 1. Restart Forever after installing the version that adds SavedVariables. On a fresh install, the locked medallion should start at the minimap.
 2. Right-click the medallion, check that its tooltip offers the drag action, and drag with the left mouse button. Check that releasing the button leaves the flyout closed. Open it with a separate left-click and verify that it opens beside the new position.
 3. Lock the medallion with another right-click. Try dragging, then run `/reload` and check that the medallion keeps its position and lock state.
 4. Unlock it again, drag it against a screen edge, and change the window size or UI scale. Check that it stays visible. Enter combat during a drag to verify that movement stops and the client reports no blocked addon actions.
+
+## Test overlap with the minimap
+
+The local tester reported that the minimap sometimes covered part of the movable medallion and prevented clicks in `0.2.0-alpha.4`. The Forever `1.60.1.71139` UI export defines the mouse-enabled `MinimapCluster` at `LOW` strata and nests `Minimap` inside it. `0.2.0-alpha.5` puts the medallion at `MEDIUM` so its priority does not depend on the minimap's frame level. [Forever minimap XML](https://github.com/reckhou/WoWBlzCode/blob/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_Minimap/Mainline/Minimap.xml)
+
+On November 26, 2026, the local tester confirmed that both mouse buttons worked on the overlapping part of the medallion, including after `/reload`.
+
+1. Out of combat, unlock the medallion and drag it so half of it overlaps the minimap.
+2. Left-click the overlapping half to open and close the flyout. Right-click the same half to lock the medallion. Check that the minimap still responds outside the medallion.
+3. Run `/reload` and repeat both click checks at the saved position.
+
+## Test the flyout during combat
+
+MiniAddonNest 1.1.0-alpha.1 lays out the collected buttons out of combat. The medallion and page arrows change visibility during combat. The following checks are pending in Forever 1.60.1.71139.
+
+1. Restart the client and open the flyout out of combat. Verify that the expected minimap shortcuts appear.
+2. Enter combat with the flyout open. Check that it stays open and that left-clicking the medallion closes and reopens it. If the grid has multiple pages, use both arrows to check that every page remains accessible.
+3. Try to drag an unlocked medallion or change its lock state during combat. Check that the position and lock state stay the same.
+4. Leave combat and verify that collection resumes. Watch for Lua errors and blocked addon actions throughout the test.
+
+### Check a shortcut that moves during combat
+
+A combat report showed an empty slot and a shortcut beside the minimap during combat. The installed World Detail Forever 1.0.0 source contains an example of the relevant pattern: it clears the shortcut's anchors and anchors it to the minimap when the map changes size. The source inspection does not identify the shortcut in the report.
+
+The 1.1.1 collector tests reproduce repeated anchor changes in combat. The repair applies only to an unprotected shortcut that remains a child of its unprotected slot and panel. Client verification is pending.
+
+1. Open the flyout in Forever 1.60.1.71139, enter combat and repeat the action that displaced the shortcut.
+2. Check that the icon stays in its slot while the flyout is open, including after closing and reopening it during the same fight.
+3. Leave combat, check the original tooltip and click behavior, and watch for Lua errors and blocked addon actions.
