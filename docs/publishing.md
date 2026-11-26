@@ -1,6 +1,12 @@
-# Publish MiniAddonNest Forever
+# Publish addons on CurseForge
 
-Create one CurseForge project per addon in the author dashboard. For stable MiniAddonNest releases, GitHub Actions builds the tagged commit and submits the ZIP to CurseForge.
+Create one CurseForge project per addon. Once the project and workflow are configured, a stable Git tag triggers the ZIP build and submission. The current workflow publishes MiniAddonNest Forever.
+
+## Onboard a new addon
+
+1. With approval, create the project manually in CurseForge Authors and record its numeric project ID. The upload endpoint uses that ID to submit files to the project. Section 2 shows the MiniAddonNest setup. [CurseForge submission guide](https://support.curseforge.com/support/solutions/articles/9000199552-project-submission-guide-and-tips) · [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api)
+2. Register the addon's directory, tag prefix and project ID in the workflow. Include its test suite if it has one. Reuse the `curseforge` environment, its Tag rule `*/v*` and its `CF_API_TOKEN` if the token holder can upload files to the new project.
+3. Follow section 5 for the first stable ZIP. Check the returned file ID in the new project's **Files** tab and verify the channel and game version. CurseForge reviews the submission before it goes live. The first API submission to a new project remains unverified.
 
 ## 1. Prepare the release ZIP
 
@@ -27,6 +33,8 @@ Create one CurseForge project per addon in the author dashboard. For stable Mini
 5. With authorization to register the project, click **Create**. Record the assigned slug and numeric project ID from the author dashboard. MiniAddonNest Forever uses `miniaddonnest-forever` and project ID `1832858`. Reuse that project for future MiniAddonNest uploads. [MiniAddonNest Files dashboard](https://authors.curseforge.com/#/projects/1832858/files)
 
 ## 3. Submit and check the first file
+
+Use these dashboard steps for a manual submission, including Alpha and Beta builds.
 
 1. Open **Files → Add File**, then attach the verified ZIP using **Choose File**. Enter a **Display name** with the addon name and version. Paste the matching changelog in English. Leave **Related Projects (Dependencies)** empty for MiniAddonNest.
 2. After attaching the ZIP, choose **Game Version → WoW Forever → 1.60.1**. The tested client build was `1.60.1.71139` and reported TOC interface `16001`. Use the client build when recording test results and the dashboard version when uploading. [Client capture](compatibility.md#evidence-from-client-captures)
@@ -62,9 +70,9 @@ try {
 
 Create the `curseforge` environment in **Settings → Environments**. Under **Deployment branches and tags**, select **Selected branches and tags** and add one rule of type **Tag** for `*/v*`. This rule matches tags such as `miniaddonnest/v1.2.0` and can be shared by future addons. The workflow still selects which addon tags trigger a submission. Add `CF_API_TOKEN` as an environment secret using an author token from section 4. The job resolves the numeric game version ID from the TOC and the CurseForge response. [Manage environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 
-1. Test the candidate in the Forever client and record the tested build. Match the TOC version and first changelog entry, then merge the candidate to `main`.
-2. When authorized to release, push a new stable tag `miniaddonnest/vX.Y.Z` for that commit. The [CI workflow](../.github/workflows/ci.yml) runs Busted under Lua 5.1 and checks lint, formatting, the TOC and packaging. A manual CI run on a branch can check those controls before tagging.
-3. Once both jobs pass, the publish job downloads the ZIP from the same run, checks its SHA-256 and submits it with the version's changelog as **Release**. CurseForge publishes the file after approval. The Actions summary includes the tag, commit, checksum, supported game version and CurseForge file link. [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api)
+1. Test the candidate in the Forever client and record the tested build. Match the TOC version and first changelog entry. Remove the scaffold's `(unreleased)` suffix when preparing the first release. Merge the candidate to `main`.
+2. When authorized to release, push a new stable tag `<addon>/vX.Y.Z` for that commit, such as `miniaddonnest/v1.2.0`. The [CI workflow](../.github/workflows/ci.yml) runs Busted under Lua 5.1 and checks lint, formatting, the TOC and packaging. A manual CI run on a branch can check those controls before tagging.
+3. Once both jobs pass, the publish job downloads the ZIP from the same run, checks its SHA-256 and submits it with the version's changelog as **Release**. A failed check skips the upload. CurseForge publishes the file after approval. The Actions summary includes the tag, commit, checksum, supported game version and CurseForge file link. [CurseForge Upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api)
 4. Confirm the first automated submission in the CurseForge dashboard. If the upload times out or the run fails after contacting CurseForge, look for the version in the dashboard before rerunning the failed job. The upload API creates a file on each successful submission. Use sections 1–3 for manual uploads, including Alpha and Beta builds.
 
 ## 6. Checks for 1.0.0

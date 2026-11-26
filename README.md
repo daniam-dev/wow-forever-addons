@@ -4,7 +4,7 @@ Independent, MIT-licensed addons for World of Warcraft: Forever. Each addon solv
 
 | Addon | Purpose | Status |
 | --- | --- | --- |
-| [MiniAddonNest Forever](addons/MiniAddonNest/README.md) | Group third-party minimap buttons behind one button. | `0.2.0-alpha.2` pre-release |
+| [MiniAddonNest Forever](addons/MiniAddonNest/README.md) | Group third-party minimap buttons behind one button. | `1.1.1` |
 
 From the repository root in PowerShell 7:
 
@@ -13,10 +13,10 @@ From the repository root in PowerShell 7:
 ./tools/package.ps1 MiniAddonNest
 ```
 
-The second command writes `dist/MiniAddonNest-0.2.0-alpha.2.zip`. The addon is unpublished.
+The second command writes `dist/MiniAddonNest-<version>.zip` using the version in the TOC.
 
 - [Development on Windows](docs/development.md)
 - [Repository structure](docs/architecture.md)
 - [Forever client compatibility](docs/compatibility.md)
-- [CurseForge publishing plan](docs/publishing.md)
+- [CurseForge project setup and releases](docs/publishing.md)
 - [Contributing](CONTRIBUTING.md)
