@@ -2,6 +2,7 @@ local _, addon = ...
 local MAX_COLUMNS, MAX_ROWS, MAX_PAGE_SIZE = 5, 5, 20
 local PADDING, FOOTER_HEIGHT, EMPTY_WIDTH, PAGED_WIDTH = 8, 22, 192, 88
 local GAP, SCREEN_MARGIN, CORNER = 10, 4, 10
+local TOGGLE_SIZE = 34
 local TEXTURE = "Interface\\AddOns\\MiniAddonNest\\Media\\Medallion.tga"
 
 function addon.GetPageBounds(count, page, pageSize)
@@ -91,7 +92,7 @@ local function placeToggle(toggle, settings)
     if x then
         toggle:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
     else
-        toggle:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", -4, -4)
+        toggle:SetPoint("CENTER", Minimap, "BOTTOMLEFT", 9, 9)
     end
 end
 
@@ -174,7 +175,7 @@ function addon.CreatePanel()
     settings.unlocked = settings.unlocked == true
 
     local toggle = CreateFrame("Button", "MiniAddonNestToggle", UIParent)
-    toggle:SetSize(26, 26)
+    toggle:SetSize(TOGGLE_SIZE, TOGGLE_SIZE)
     toggle:SetClampedToScreen(true)
     toggle:SetFrameStrata("MEDIUM")
     toggle:RegisterForClicks("LeftButtonUp", "RightButtonUp")

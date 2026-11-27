@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- Restyle the minimap medallion with a blue face, a beveled bronze rim and a larger button.
+
 ## 1.1.1
 
 - Keep collected minimap buttons in their slots when their addons reposition them during combat.

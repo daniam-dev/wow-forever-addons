@@ -55,6 +55,13 @@ MiniAddonNest 0.2.0-alpha.3 uses the round four-diamond medallion. The Forever 1
 3. Reduce the available height further or add more than 20 buttons. Step through both page arrows and check that the panel dimensions and arrow positions stay fixed. Confirm that changing the window size or UI scale updates the open panel.
 4. Start combat with the panel open. Check that it closes and stays closed during combat, then reopen it and watch for Lua errors or blocked actions.
 
+## Check the blue medallion
+
+The new medallion uses the same texture methods as the four-diamond version. Its color and size are based on a screenshot of the minimap's sun button. The appearance in Forever 1.60.1.71139 is pending verification.
+
+1. Restart Forever with the test build. Compare the medallion and sun button at the same UI scale. Check that the four diamonds are legible and the rim appears round.
+2. Hover over the medallion and open the flyout. Check that the tooltip appears and that the panel opens beside the larger button. Check both the default position and a saved position.
+
 ## Test the movable medallion
 
 On November 26, 2026, the local tester confirmed that MiniAddonNest 0.2.0-alpha.4 could be moved and locked in WoW Forever and that the medallion kept its position after `/reload`.
