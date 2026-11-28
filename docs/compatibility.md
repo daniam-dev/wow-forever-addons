@@ -14,6 +14,21 @@ A local Forever client check on November 26, 2026 returned `1.60.1.71139` (build
 
 The [Warcraft Wiki API index](https://warcraft.wiki.gg/wiki/API) returned HTTP 403 during research. Its [TOC format reference](https://warcraft.wiki.gg/wiki/.toc) discusses client flavors and load directives. Check the Forever sources when using a cross-version reference.
 
+## Dungeon quest tracking feasibility
+
+The exported API for Forever `1.60.1.71139` lists `C_QuestLog.GetNumQuestLogEntries`, `GetInfo`, `GetQuestIDForQuestWatchIndex`, `AddQuestWatch`, and `RemoveQuestWatch`. [Quest log API export](https://raw.githubusercontent.com/reckhou/WoWBlzCode/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/QuestLogDocumentation.lua)
+
+In the published QuestTrackerPlus 0.5 ZIP, `QuestTrackerPlus/Core.lua` uses `PLAYER_ENTERING_WORLD` and `IsInInstance()` to schedule dungeon tracking. `TrackDungeonQuests` identifies the dungeon using the instance ID or name from `GetInstanceInfo()` and uses quest data bundled with the addon. `QueueAuto` switches to optional zone tracking upon leaving the instance and does not restore the previous selection. This is an external source inspection. [QuestTrackerPlus 0.5](https://www.curseforge.com/wow/addons/questtrackerplus/files/9578782)
+
+Instance Quest Filter `0.1.0-alpha.3` finds accepted quests by calling `C_QuestLog.IsOnQuest` for IDs from the current dungeon's list. It matches the instance map ID and respects `Constants.QuestWatchConsts.MAX_QUEST_WATCHES`. Removing a watch can clear the current super-tracked quest, so the addon attempts to restore it when restoring the selection. [Native quest tracker](https://raw.githubusercontent.com/reckhou/WoWBlzCode/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_ObjectiveTracker/Blizzard_QuestObjectiveTracker.lua) · [Native super-tracking](https://raw.githubusercontent.com/reckhou/WoWBlzCode/1b05ef13b99e97474cab1954e97a94ea20376d6d/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_FrameXMLUtil/Mainline/Blizzard_QuestSuperTracking.lua)
+
+Lua 5.1 tests simulate entry and exit events, no matching quests, accepting a quest inside, reload, combat and rejected watch changes. On November 28, 2026, the local tester confirmed that leaving the dungeon restored the quests previously tracked. The client build and dungeon were unspecified. Before 1.0.0, confirm in Forever that entering and leaving a dungeon with no matching quests keeps the existing selection. Use the build reported by `/dump GetBuildInfo()` for the following checks.
+
+1. Track two outdoor quests and accept quests for two different dungeons. For example, accept An Ancient Grudge (96395) for the Hall of Thanes and Red Silk Bandanas (214) for the Deadmines. Leave the quest log category collapsed to check that matching does not depend on the journal's display.
+2. Enter the Hall of Thanes and check that the quest section shows the accepted Hall of Thanes quests. Use `/dump GetInstanceInfo()` to check the eighth result against map ID 3065. Leave and check that the original watched quests and the original focused quest return if they are still in the journal.
+3. Repeat with `/reload` inside the dungeon. Enter a dungeon for which the character has no accepted quests and confirm that the existing selection stays in place.
+4. Start combat inside the dungeon and then leave, or simulate another transition with combat lockdown active. Check that pending changes apply when combat ends. Watch for Lua errors and blocked actions.
+
 ## Verify in the client
 
 1. Open the live Forever client with the addon disabled. Record `/dump GetBuildInfo()` and `/dump _VERSION`. Compare the fourth build-info value to `## Interface`.

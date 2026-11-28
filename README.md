@@ -5,6 +5,7 @@ Independent, MIT-licensed addons for World of Warcraft: Forever. Each addon solv
 | Addon | Purpose | Status |
 | --- | --- | --- |
 | [MiniAddonNest Forever](addons/MiniAddonNest/README.md) | Group third-party minimap buttons behind one button. | `1.1.1` |
+| [Instance Quest Filter](addons/InstanceQuestFilter/README.md) | Temporarily track accepted quests for the current dungeon. | `1.0.0` |
 
 From the repository root in PowerShell 7:
 

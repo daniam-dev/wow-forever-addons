@@ -1,0 +1,3 @@
+InstanceQuestFilter.toc
+Dungeons.lua
+Core.lua

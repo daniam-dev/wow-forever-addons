@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Instance Quest Filter
+## Notes: Temporarily tracks accepted quests for your current dungeon.
+## Author: daniam-dev
+## Version: 1.0.0
+## SavedVariablesPerCharacter: InstanceQuestFilterVisit
+
+Dungeons.lua
+Core.lua
