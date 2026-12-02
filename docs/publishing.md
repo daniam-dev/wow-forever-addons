@@ -1,6 +1,6 @@
 # Publish addons on CurseForge
 
-Create one CurseForge project per addon. Once the project and workflow are configured, a stable Git tag triggers the ZIP build and submission. The current workflow publishes MiniAddonNest Forever.
+Create one CurseForge project per addon. A stable Git tag triggers the ZIP build and submission for MiniAddonNest Forever (`miniaddonnest/vX.Y.Z`, project `1832858`) and Instance Quest Filter (`instancequestfilter/vX.Y.Z`, project `1838119`).
 
 ## Onboard a new addon
 

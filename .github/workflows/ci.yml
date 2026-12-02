@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['miniaddonnest/v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['miniaddonnest/v[0-9]+.[0-9]+.[0-9]+', 'instancequestfilter/v[0-9]+.[0-9]+.[0-9]+']
     paths:
       - 'addons/**'
       - 'templates/**'
@@ -55,6 +55,9 @@ jobs:
       artifact-id: ${{ steps.artifact.outputs.artifact-id }}
       game-version: ${{ steps.release.outputs.game-version }}
       sha256: ${{ steps.release.outputs.sha256 }}
+      package-file: ${{ steps.release.outputs.package-file }}
+      display-name: ${{ steps.release.outputs.display-name }}
+      project-id: ${{ steps.release.outputs.project-id }}
     defaults:
       run:
         shell: pwsh
@@ -86,18 +89,18 @@ jobs:
         run: |
           ./tools/new-addon.ps1 CISmokeAddon
           ./tools/validate.ps1 CISmokeAddon -RequireLuaTools
-      - name: Prepare MiniAddonNest release
+      - name: Prepare addon release
         if: github.ref_type == 'tag'
         id: release
-        run: ./tools/prepare-miniaddonnest-release.ps1
+        run: ./tools/prepare-addon-release.ps1
       - name: Store release files
         if: github.ref_type == 'tag'
         id: artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: MiniAddonNest-${{ github.run_attempt }}
+          name: addon-release-${{ github.run_attempt }}
           path: |
-            dist/MiniAddonNest-*.zip
+            dist/${{ steps.release.outputs.package-file }}
             dist/release-notes.md
           if-no-files-found: error
 
@@ -123,10 +126,12 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_GAME_VERSION: ${{ needs.validate.outputs.game-version }}
           ZIP_SHA256: ${{ needs.validate.outputs.sha256 }}
+          RELEASE_PACKAGE: ${{ needs.validate.outputs.package-file }}
+          CF_DISPLAY_NAME: ${{ needs.validate.outputs.display-name }}
+          CF_PROJECT_ID: ${{ needs.validate.outputs.project-id }}
         run: |
           if (-not $env:CF_API_TOKEN) { throw 'Set CF_API_TOKEN in the curseforge environment.' }
-          $version = $env:GITHUB_REF_NAME.Substring('miniaddonnest/v'.Length)
-          $zip = Get-Item -LiteralPath "release/MiniAddonNest-$version.zip"
+          $zip = Get-Item -LiteralPath "release/$env:RELEASE_PACKAGE"
           if ((Get-FileHash -LiteralPath $zip.FullName).Hash -cne $env:ZIP_SHA256) {
               throw 'Release ZIP checksum mismatch.'
           }
@@ -144,21 +149,22 @@ jobs:
           $metadata = @{
               changelog = Get-Content -LiteralPath 'release/release-notes.md' -Raw
               changelogType = 'markdown'
-              displayName = "MiniAddonNest Forever $version"
+              displayName = $env:CF_DISPLAY_NAME
               gameVersions = @([int]$forever[0].id)
               releaseType = 'release'
               isMarkedForManualRelease = $false
           } | ConvertTo-Json -Compress
-          $result = Invoke-RestMethod -Uri "$api/projects/1832858/upload-file" -Method Post `
+          $result = Invoke-RestMethod -Uri "$api/projects/$env:CF_PROJECT_ID/upload-file" -Method Post `
               -Headers $headers -MaximumRedirection 0 -TimeoutSec 60 -Form @{ metadata = $metadata; file = $zip }
           if ([long]$result.id -le 0) { throw 'CurseForge did not return a file ID.' }
+          Write-Output "CurseForge accepted file $($result.id) for project $env:CF_PROJECT_ID."
 
           @(
-              "# MiniAddonNest $version"
+              "# $env:CF_DISPLAY_NAME"
               ""
               "- Tag: $env:GITHUB_REF_NAME"
               "- Commit: $env:GITHUB_SHA"
               "- ZIP SHA-256: $env:ZIP_SHA256"
               "- WoW Forever: $env:CF_GAME_VERSION"
-              "- CurseForge file: [$($result.id)](https://authors.curseforge.com/#/projects/1832858/files/$($result.id))"
+              "- CurseForge file: [$($result.id)](https://authors.curseforge.com/#/projects/$env:CF_PROJECT_ID/files/$($result.id))"
           ) | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
