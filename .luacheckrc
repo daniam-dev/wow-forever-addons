@@ -8,5 +8,6 @@ files["addons/MiniAddonNest/*.lua"].read_globals = {
 
 files["addons/InstanceQuestFilter/*.lua"].read_globals = {
     "C_QuestLog", "C_SuperTrack", "C_Timer", "Constants", "CreateFrame", "GetInstanceInfo", "InCombatLockdown",
+    "QuestMapFrame", "QuestMapQuestOptions_TrackQuest", "hooksecurefunc",
 }
 files["addons/InstanceQuestFilter/*.lua"].globals = { "InstanceQuestFilterVisit" }

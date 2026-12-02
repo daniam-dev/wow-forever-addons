@@ -1,6 +1,6 @@
 {
   "runtime.version": "Lua 5.1",
   "runtime.pathStrict": true,
-  "diagnostics.globals": ["C_AddOns", "C_QuestLog", "C_SuperTrack", "C_Timer", "Constants", "CreateFrame", "InstanceQuestFilterVisit", "GameTooltip", "GetCursorPosition", "GetInstanceInfo", "InCombatLockdown", "LibStub", "Minimap", "UIParent", "hooksecurefunc"],
+  "diagnostics.globals": ["C_AddOns", "C_QuestLog", "C_SuperTrack", "C_Timer", "Constants", "CreateFrame", "InstanceQuestFilterVisit", "GameTooltip", "GetCursorPosition", "GetInstanceInfo", "InCombatLockdown", "LibStub", "Minimap", "QuestMapFrame", "QuestMapQuestOptions_TrackQuest", "UIParent", "hooksecurefunc"],
   "workspace.ignoreDir": [".codex", "build", "dist", "templates"]
 }
